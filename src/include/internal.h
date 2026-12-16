@@ -1077,7 +1077,7 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: Number of truncates for this SLRU\n"                                                                                                      \
                       "        - name: stats_reset_seconds\n"                                                                                                                           \
-                      "          type: counter\n"                                                                                                                                       \
+                      "          type: gauge\n"                                                                                                                                         \
                       "          description: Seconds since statistics were last reset\n"                                                                                               \
                       "    tag: pg_stat_slru\n"                                                                                                                                         \
                       "    sort: data\n"                                                                                                                                                \
@@ -2455,7 +2455,7 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: Number of errors during initial sync\n"                                                                                                   \
                       "        - name: stats_reset_seconds\n"                                                                                                                           \
-                      "          type: counter\n"                                                                                                                                       \
+                      "          type: gauge\n"                                                                                                                                         \
                       "          description: Seconds since statistics were last reset\n"                                                                                               \
                       "\n"                                                                                                                                                              \
                       "    - query: SELECT\n"                                                                                                                                           \
@@ -2508,7 +2508,7 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: Number of conflicts with multiple unique constraint violations\n"                                                                         \
                       "        - name: stats_reset_seconds\n"                                                                                                                           \
-                      "          type: counter\n"                                                                                                                                       \
+                      "          type: gauge\n"                                                                                                                                         \
                       "          description: Seconds since statistics were last reset\n"                                                                                               \
                       "\n"                                                                                                                                                              \
                       "    - query: SELECT\n"                                                                                                                                           \
@@ -2569,7 +2569,7 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: Number of conflicts with multiple unique constraint violations\n"                                                                         \
                       "        - name: stats_reset_seconds\n"                                                                                                                           \
-                      "          type: counter\n"                                                                                                                                       \
+                      "          type: gauge\n"                                                                                                                                         \
                       "          description: Seconds since statistics were last reset\n"                                                                                               \
                       "    tag: pg_stat_subscription_stats\n"                                                                                                                           \
                       "    sort: data\n"                                                                                                                                                \
@@ -3062,7 +3062,7 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: Number of buffers written during checkpoints\n"                                                                                           \
                       "        - name: stats_reset_seconds\n"                                                                                                                           \
-                      "          type: counter\n"                                                                                                                                       \
+                      "          type: gauge\n"                                                                                                                                         \
                       "          description: Seconds since statistics were last reset\n"                                                                                               \
                       "\n"                                                                                                                                                              \
                       "    - query: SELECT\n"                                                                                                                                           \
@@ -3111,7 +3111,7 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: Number of SLRU buffers written during checkpoints\n"                                                                                      \
                       "        - name: stats_reset_seconds\n"                                                                                                                           \
-                      "          type: counter\n"                                                                                                                                       \
+                      "          type: gauge\n"                                                                                                                                         \
                       "          description: Seconds since statistics were last reset\n"                                                                                               \
                       "    tag: pg_stat_checkpointer\n"                                                                                                                                 \
                       "    collector: stat_checkpointer\n"                                                                                                                              \
