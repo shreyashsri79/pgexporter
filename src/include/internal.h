@@ -2101,10 +2101,10 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_deadlocks\n"                                                                                                             \
                       "        - name: temp_files\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_files\n"                                                                                                            \
                       "        - name: temp_bytes\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_bytes\n"                                                                                                            \
                       "        - name: tup_returned\n"                                                                                                                                  \
                       "          type: counter\n"                                                                                                                                       \
@@ -2174,10 +2174,10 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_deadlocks\n"                                                                                                             \
                       "        - name: temp_files\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_files\n"                                                                                                            \
                       "        - name: temp_bytes\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_bytes\n"                                                                                                            \
                       "        - name: tup_returned\n"                                                                                                                                  \
                       "          type: counter\n"                                                                                                                                       \
@@ -2258,10 +2258,10 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_deadlocks\n"                                                                                                             \
                       "        - name: temp_files\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_files\n"                                                                                                            \
                       "        - name: temp_bytes\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_bytes\n"                                                                                                            \
                       "        - name: tup_returned\n"                                                                                                                                  \
                       "          type: counter\n"                                                                                                                                       \
@@ -2366,10 +2366,10 @@ extern "C" {
                       "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_deadlocks\n"                                                                                                             \
                       "        - name: temp_files\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_files\n"                                                                                                            \
                       "        - name: temp_bytes\n"                                                                                                                                    \
-                      "          type: gauge\n"                                                                                                                                         \
+                      "          type: counter\n"                                                                                                                                       \
                       "          description: pg_stat_database_temp_bytes\n"                                                                                                            \
                       "        - name: tup_returned\n"                                                                                                                                  \
                       "          type: counter\n"                                                                                                                                       \
@@ -3007,7 +3007,7 @@ extern "C" {
                       "        - type: counter\n"                                                                                                                                       \
                       "          name: idx_tup_fetchs\n"                                                                                                                                \
                       "          description: Number of rows fetched by simple index scans on the table's indexes.\n"                                                                   \
-                      "        - type: counter\n"                                                                                                                                       \
+                      "        - type: gauge\n"                                                                                                                                         \
                       "          name: time_elapsed_ms\n"                                                                                                                               \
                       "          description: Milliseconds since last scan of an index in the table.\n"                                                                                 \
                       "        - type: label\n"                                                                                                                                         \
