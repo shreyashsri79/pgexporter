@@ -1562,12 +1562,12 @@
             },
             {
               "name": "temp_files",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_temp_files"
             },
             {
               "name": "temp_bytes",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_temp_bytes"
             },
             {

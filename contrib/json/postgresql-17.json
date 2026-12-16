@@ -1602,12 +1602,12 @@
             },
             {
               "name": "temp_files",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_temp_files"
             },
             {
               "name": "temp_bytes",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_temp_bytes"
             },
             {
@@ -1966,7 +1966,7 @@
               "description": "Number of rows fetched by simple index scans on the table's indexes."
             },
             {
-              "type": "counter",
+              "type": "gauge",
               "name": "time_elapsed_ms",
               "description": "Milliseconds since last scan of an index in the table."
             },

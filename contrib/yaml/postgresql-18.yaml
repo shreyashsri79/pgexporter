@@ -959,10 +959,10 @@ metrics:
       type: counter
       description: pg_stat_database_deadlocks
     - name: temp_files
-      type: gauge
+      type: counter
       description: pg_stat_database_temp_files
     - name: temp_bytes
-      type: gauge
+      type: counter
       description: pg_stat_database_temp_bytes
     - name: tup_returned
       type: counter
@@ -1263,7 +1263,7 @@ metrics:
     - type: counter
       name: idx_tup_fetchs
       description: Number of rows fetched by simple index scans on the table's indexes.
-    - type: counter
+    - type: gauge
       name: time_elapsed_ms
       description: Milliseconds since last scan of an index in the table.
     - type: label
