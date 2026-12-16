@@ -126,27 +126,27 @@
             {
               "description": "pg_stat_bgwriter_buffers_alloc",
               "name": "buffers_alloc",
-              "type": "gauge"
+              "type": "counter"
             },
             {
               "description": "pg_stat_bgwriter_buffers_backend",
               "name": "buffers_backend",
-              "type": "gauge"
+              "type": "counter"
             },
             {
               "description": "pg_stat_bgwriter_buffers_backend_fsync",
               "name": "buffers_backend_fsync",
-              "type": "gauge"
+              "type": "counter"
             },
             {
               "description": "pg_stat_bgwriter_buffers_checkpoint",
               "name": "buffers_checkpoint",
-              "type": "gauge"
+              "type": "counter"
             },
             {
               "description": "pg_stat_bgwriter_buffers_clean",
               "name": "buffers_clean",
-              "type": "gauge"
+              "type": "counter"
             },
             {
               "description": "pg_stat_bgwriter_checkpoint_sync_time",
@@ -1672,42 +1672,42 @@
             },
             {
               "name": "checksum_failures",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_checksum_failures"
             },
             {
               "name": "session_time",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_session_time"
             },
             {
               "name": "active_time",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_active_time"
             },
             {
               "name": "idle_in_transaction_time",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_idle_in_transaction_time"
             },
             {
               "name": "sessions",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_sessions"
             },
             {
               "name": "sessions_abandoned",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_sessions_abandoned"
             },
             {
               "name": "sessions_fatal",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_sessions_fatal"
             },
             {
               "name": "sessions_killed",
-              "type": "gauge",
+              "type": "counter",
               "description": "pg_stat_database_sessions_killed"
             }
           ]
