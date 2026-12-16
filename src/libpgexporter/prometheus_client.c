@@ -95,6 +95,8 @@ pgexporter_prometheus_client_create_bridge(struct prometheus_bridge** bridge)
 
 error:
 
+   free(b);
+
    return 1;
 }
 
