@@ -38,7 +38,7 @@ metrics:
   collector: replication
   sort: data
   queries:
-  - query: SELECT slot_name, slot_type, COALESCE(database, '') AS database, active, temporary, two_phase, two_phase_at, EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - inactive_since))::bigint AS inactive_since_seconds, conflicting, invalidation_reason, failover, synced, COALESCE(wal_status, '') AS wal_status, COALESCE(safe_wal_size, -1) AS safe_wal_size, COALESCE(CASE WHEN pg_is_in_recovery() THEN 0 ELSE pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)::bigint END, 0) AS retained_wal_bytes FROM pg_replication_slots;
+  - query: SELECT slot_name, slot_type, COALESCE(database, '') AS database, active, temporary, two_phase, two_phase_at, COALESCE(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - inactive_since))::bigint, -1) AS inactive_since_seconds, conflicting, invalidation_reason, failover, synced, COALESCE(wal_status, '') AS wal_status, COALESCE(safe_wal_size, -1) AS safe_wal_size, COALESCE(CASE WHEN pg_is_in_recovery() THEN 0 ELSE pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)::bigint END, 0) AS retained_wal_bytes FROM pg_replication_slots;
     version: 18
     columns:
     - name: slot_name
