@@ -84,6 +84,12 @@ pgexporter_http_create(char* hostname, int port, bool secure, char* key_file, ch
 
    connection->socket = socket_fd;
    connection->hostname = strdup(hostname);
+   if (connection->hostname == NULL)
+   {
+      pgexporter_log_error("Failed to duplicate hostname string");
+      goto error;
+   }
+
    connection->port = port;
    connection->secure = secure;
 

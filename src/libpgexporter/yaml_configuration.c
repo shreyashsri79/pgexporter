@@ -234,6 +234,12 @@ pgexporter_read_internal_yaml_metrics(struct configuration* config, bool start)
    int ret;
    FILE* internal_yaml_ptr = fmemopen(INTERNAL_YAML, strlen(INTERNAL_YAML), "r");
 
+   if (internal_yaml_ptr == NULL)
+   {
+      pgexporter_log_error("Failed to open INTERNAL_YAML");
+      return 1;
+   }
+
    ret = pgexporter_read_yaml_from_file_pointer(config, config->prometheus, 0, &number_of_metrics, internal_yaml_ptr);
    fclose(internal_yaml_ptr);
 
