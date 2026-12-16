@@ -70,10 +70,10 @@ metrics:
     columns:
     - description: pg_stat_bgwriter_buffers_alloc
       name: buffers_alloc
-      type: gauge
+      type: counter
     - description: pg_stat_bgwriter_buffers_clean
       name: buffers_clean
-      type: gauge
+      type: counter
     - description: pg_stat_bgwriter_maxwritten_clean
       name: maxwritten_clean
       type: counter
@@ -885,28 +885,28 @@ metrics:
       type: gauge
       description: pg_stat_database_numbackends
     - name: checksum_failures
-      type: gauge
+      type: counter
       description: pg_stat_database_checksum_failures
     - name: session_time
-      type: gauge
+      type: counter
       description: pg_stat_database_session_time
     - name: active_time
-      type: gauge
+      type: counter
       description: pg_stat_database_active_time
     - name: idle_in_transaction_time
-      type: gauge
+      type: counter
       description: pg_stat_database_idle_in_transaction_time
     - name: sessions
-      type: gauge
+      type: counter
       description: pg_stat_database_sessions
     - name: sessions_abandoned
-      type: gauge
+      type: counter
       description: pg_stat_database_sessions_abandoned
     - name: sessions_fatal
-      type: gauge
+      type: counter
       description: pg_stat_database_sessions_fatal
     - name: sessions_killed
-      type: gauge
+      type: counter
       description: pg_stat_database_sessions_killed
 - tag: pg_stat_subscription_stats
   collector: subscription_stats
