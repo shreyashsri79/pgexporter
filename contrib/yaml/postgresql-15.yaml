@@ -393,10 +393,10 @@ metrics:
     - type: label
       name: datname
       description: Database name.
-    - type: counter
+    - type: gauge
       name: age
       description: Age since last vacuum.
-    - type: counter
+    - type: gauge
       name: age_datminmxid
       description: Multixact age since last vacuum.
 - tag: pg_view_vacuum
@@ -409,7 +409,7 @@ metrics:
     - type: label
       name: datname
       description: View name.
-    - type: counter
+    - type: gauge
       name: age
       description: Age since last vacuum.
 - tag: pg_blocked_vacuum
@@ -450,7 +450,7 @@ metrics:
     columns:
     - name: sender
       type: label
-    - type: counter
+    - type: gauge
       description: Time since last message received from WAL sender
 - tag: pg_wal_replay_paused
   collector: wal_replay_paused

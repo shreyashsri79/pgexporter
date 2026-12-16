@@ -769,10 +769,10 @@ extern "C" {
                       "        - type: label\n"                                                                                                                                         \
                       "          name: datname\n"                                                                                                                                       \
                       "          description: Database name.\n"                                                                                                                         \
-                      "        - type: counter\n"                                                                                                                                       \
+                      "        - type: gauge\n"                                                                                                                                         \
                       "          name: age\n"                                                                                                                                           \
                       "          description: Age since last vacuum.\n"                                                                                                                 \
-                      "        - type: counter\n"                                                                                                                                       \
+                      "        - type: gauge\n"                                                                                                                                         \
                       "          name: age_datminmxid\n"                                                                                                                                \
                       "          description: Multixact age since last vacuum.\n"                                                                                                       \
                       "    tag: pg_db_vacuum\n"                                                                                                                                         \
@@ -791,7 +791,7 @@ extern "C" {
                       "        - type: label\n"                                                                                                                                         \
                       "          name: datname\n"                                                                                                                                       \
                       "          description: View name.\n"                                                                                                                             \
-                      "        - type: counter\n"                                                                                                                                       \
+                      "        - type: gauge\n"                                                                                                                                         \
                       "          name: age\n"                                                                                                                                           \
                       "          description: Age since last vacuum.\n"                                                                                                                 \
                       "    tag: pg_view_vacuum\n"                                                                                                                                       \
@@ -865,7 +865,7 @@ extern "C" {
                       "      columns:\n"                                                                                                                                                \
                       "        - name: sender\n"                                                                                                                                        \
                       "          type: label\n"                                                                                                                                         \
-                      "        - type: counter\n"                                                                                                                                       \
+                      "        - type: gauge\n"                                                                                                                                         \
                       "          description: Time since last message received from WAL sender\n"                                                                                       \
                       "    tag: pg_wal_last_received\n"                                                                                                                                 \
                       "    collector: wal_last_received\n"                                                                                                                              \
