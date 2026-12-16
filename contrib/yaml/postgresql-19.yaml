@@ -197,7 +197,7 @@ metrics:
   collector: usr_evt_trigger
   optional: true
   queries:
-  - query: SELECT COUNT(*) FROM pg_event_trigger JOIN pg_authid ON pg_event_trigger.oid = pg_authid.oid WHERE rolname != 'postgres';
+  - query: SELECT COUNT(*) FROM pg_event_trigger JOIN pg_authid ON pg_event_trigger.evtowner = pg_authid.oid WHERE rolname != 'postgres';
     version: 10
     columns:
     - type: gauge
