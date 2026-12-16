@@ -589,7 +589,7 @@ metrics:
       type: counter
       description: Number of truncates for this SLRU
     - name: stats_reset_seconds
-      type: counter
+      type: gauge
       description: Seconds since statistics were last reset
 - tag: pg_stat_progress_vacuum
   collector: vacuum_progress
@@ -1071,7 +1071,7 @@ metrics:
       type: counter
       description: Number of conflicts with multiple unique constraint violations
     - name: stats_reset_seconds
-      type: counter
+      type: gauge
       description: Seconds since statistics were last reset
 - tag: pg_stat_subscription
   collector: subscription
@@ -1314,7 +1314,7 @@ metrics:
       type: counter
       description: Number of SLRU buffers written during checkpoints
     - name: stats_reset_seconds
-      type: counter
+      type: gauge
       description: Seconds since statistics were last reset
 - tag: pg_aios
   collector: aios

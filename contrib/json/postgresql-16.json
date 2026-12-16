@@ -1026,7 +1026,7 @@
             },
             {
               "name": "stats_reset_seconds",
-              "type": "counter",
+              "type": "gauge",
               "description": "Seconds since statistics were last reset"
             }
           ]
@@ -1745,7 +1745,7 @@
             },
             {
               "name": "stats_reset_seconds",
-              "type": "counter",
+              "type": "gauge",
               "description": "Seconds since statistics were last reset"
             }
           ]
