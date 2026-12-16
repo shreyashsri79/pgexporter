@@ -1603,10 +1603,19 @@ pgexporter_copy_file(char* from, char* to)
       goto error;
    }
 
-   while ((nread = read(fd_from, buffer, sizeof(buffer))) > 0)
+   while ((nread = read(fd_from, buffer, sizeof(buffer))) != 0)
    {
       char* out = &buffer[0];
       ssize_t nwritten;
+
+      if (nread < 0)
+      {
+         if (errno == EINTR)
+         {
+            continue;
+         }
+         goto error;
+      }
 
       do
       {
@@ -1625,15 +1634,12 @@ pgexporter_copy_file(char* from, char* to)
       while (nread > 0);
    }
 
-   if (nread == 0)
+   if (close(fd_to) < 0)
    {
-      if (close(fd_to) < 0)
-      {
-         fd_to = -1;
-         goto error;
-      }
-      close(fd_from);
+      fd_to = -1;
+      goto error;
    }
+   close(fd_from);
 
    return 0;
 
