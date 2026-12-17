@@ -76,6 +76,7 @@ typedef struct query_list
    struct query* query;
    struct query_list* next;
    struct pg_query_alts* query_alt;
+   char* server_name; /* Empty results have no tuple to identify the server. */
    char tag[PROMETHEUS_LENGTH];
    int sort_type;
    bool error;
@@ -1485,6 +1486,7 @@ extension_metrics(prometheus_metrics_container_t* container)
             char** names = pgexporter_alloc_column_names(&query_alt->node);
             memcpy(ext_temp->tag, prom->tag, PROMETHEUS_LENGTH);
             ext_temp->query_alt = (struct pg_query_alts*)query_alt;
+            ext_temp->server_name = config->servers[server].name;
 
             if (query_alt->node.is_histogram)
             {
@@ -1666,6 +1668,7 @@ custom_metrics(prometheus_metrics_container_t* container)
             char** names = pgexporter_alloc_column_names(&query_alt->node);
             memcpy(temp->tag, prom->tag, PROMETHEUS_LENGTH);
             temp->query_alt = query_alt;
+            temp->server_name = config->servers[server].name;
 
             char* database = config->servers[server].databases[db_idx];
 
@@ -2258,10 +2261,7 @@ static void
 handle_default_gauge_counter(column_store_t* store, int* n_store, query_list_t* temp)
 {
    char* data = NULL;
-   struct configuration* config;
    bool db_key_present = false;
-
-   config = (struct configuration*)shmem;
 
    for (int i = 0; i < temp->query_alt->node.n_columns; i++)
    {
@@ -2313,14 +2313,7 @@ handle_default_gauge_counter(column_store_t* store, int* n_store, query_list_t* 
       }
 
       data = pgexporter_append(data, "{server=\"");
-      if (config->number_of_servers > 0)
-      {
-         data = pgexporter_append(data, config->servers[0].name);
-      }
-      else
-      {
-         data = pgexporter_append(data, "unknown");
-      }
+      data = pgexporter_append(data, temp->server_name ? temp->server_name : "unknown");
       data = pgexporter_append(data, "\"");
 
       db_key_present = false;
@@ -2365,10 +2358,7 @@ static void
 handle_default_histogram(column_store_t* store, int* n_store, query_list_t* temp)
 {
    char* data = NULL;
-   struct configuration* config;
    bool db_key_present = false;
-
-   config = (struct configuration*)shmem;
 
    int h_idx = 0;
    for (; h_idx < temp->query_alt->node.n_columns; h_idx++)
@@ -2419,14 +2409,7 @@ handle_default_histogram(column_store_t* store, int* n_store, query_list_t* temp
    data = pgexporter_append(data, "pgexporter_");
    data = pgexporter_append(data, temp->tag);
    data = pgexporter_append(data, "_bucket{le=\"+Inf\", server=\"");
-   if (config->number_of_servers > 0)
-   {
-      data = pgexporter_append(data, config->servers[0].name);
-   }
-   else
-   {
-      data = pgexporter_append(data, "unknown");
-   }
+   data = pgexporter_append(data, temp->server_name ? temp->server_name : "unknown");
    data = pgexporter_append(data, "\"");
 
    db_key_present = false;
@@ -2462,14 +2445,7 @@ handle_default_histogram(column_store_t* store, int* n_store, query_list_t* temp
    data = pgexporter_append(data, "pgexporter_");
    data = pgexporter_append(data, temp->tag);
    data = pgexporter_append(data, "_sum{server=\"");
-   if (config->number_of_servers > 0)
-   {
-      data = pgexporter_append(data, config->servers[0].name);
-   }
-   else
-   {
-      data = pgexporter_append(data, "unknown");
-   }
+   data = pgexporter_append(data, temp->server_name ? temp->server_name : "unknown");
    data = pgexporter_append(data, "\"");
 
    db_key_present = false;
@@ -2505,14 +2481,7 @@ handle_default_histogram(column_store_t* store, int* n_store, query_list_t* temp
    data = pgexporter_append(data, "pgexporter_");
    data = pgexporter_append(data, temp->tag);
    data = pgexporter_append(data, "_count{server=\"");
-   if (config->number_of_servers > 0)
-   {
-      data = pgexporter_append(data, config->servers[0].name);
-   }
-   else
-   {
-      data = pgexporter_append(data, "unknown");
-   }
+   data = pgexporter_append(data, temp->server_name ? temp->server_name : "unknown");
    data = pgexporter_append(data, "\"");
 
    db_key_present = false;
