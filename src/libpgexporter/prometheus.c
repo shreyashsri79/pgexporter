@@ -165,7 +165,7 @@ static void handle_default_histogram(column_store_t* store, int* n_store, query_
 static void handle_gauge_counter(column_store_t* store, int* n_store, query_list_t* temp);
 static void handle_default_gauge_counter(column_store_t* store, int* n_store, query_list_t* temp);
 
-static int parse_list(char* list_str, char** strs, int* n_strs);
+static int parse_list(char* list_str, char** strs, int* n_strs, int capacity);
 
 static char* get_value(char* tag, char* name, char* val);
 static int safe_prometheus_key_additional_length(char* key);
@@ -1819,41 +1819,52 @@ pgexporter_alloc_column_names(struct query_alts_base* node)
 }
 
 static int
-parse_list(char* list_str, char** strs, int* n_strs)
+parse_list(char* list_str, char** strs, int* n_strs, int capacity)
 {
-   int idx = 0;
    char* data = NULL;
    char* p = NULL;
-   int len = strlen(list_str);
+   size_t len;
 
-   /**
-    * If the `list_str` is `{c1,c2,c3,...,cn}`, and if the `strlen(list_str)`
-    * is `x`, then it takes `x + 1` bytes in memory including the null character.
-    *
-    * `data` will have `list_str` without the first and last bracket (so `data` will
-    * just be `c1,c2,c3,...,cn`) and thus `strlen(data)` will be `x - 2`, and
-    * so will take `x - 1` bytes in memory including the null character.
-    */
-   data = (char*)malloc((len - 1) * sizeof(char));
-   memset(data, 0, (len - 1) * sizeof(char));
+   *n_strs = 0;
+   if (list_str == NULL)
+   {
+      return 1;
+   }
 
-   /**
-    * If list_str is `{c1,c2,c3,...,cn}`, then and if `len(list_str)` is `len`
-    * then this starts from `c1`, and goes for `len - 2`, so till `cn`, so the
-    * `data` string becomes `c1,c2,c3,...,cn`
-    */
-   pgexporter_snprintf(data, len - 1, "%.*s", (int)(len - 2), list_str + 1);
+   len = strlen(list_str);
+   if (len < 2)
+   {
+      return 1;
+   }
+
+   /* Copy the list without the surrounding braces. */
+   data = malloc(len - 1);
+   if (data == NULL)
+   {
+      return 1;
+   }
+   memcpy(data, list_str + 1, len - 2);
+   data[len - 2] = '\0';
 
    p = strtok(data, ",");
    while (p)
    {
-      strs[idx] = NULL;
-      strs[idx] = pgexporter_append(strs[idx], p);
-      idx++;
+      if (*n_strs >= capacity)
+      {
+         free(data);
+         return 1;
+      }
+
+      strs[*n_strs] = pgexporter_append(NULL, p);
+      if (strs[*n_strs] == NULL)
+      {
+         free(data);
+         return 1;
+      }
+      (*n_strs)++;
       p = strtok(NULL, ",");
    }
 
-   *n_strs = idx;
    free(data);
    return 0;
 }
@@ -2008,24 +2019,15 @@ append:
       {
          data = NULL;
 
-         /* Free previous iteration's allocations */
-         for (int i = 0; i < n_bounds; i++)
-         {
-            free(bounds_arr[i]);
-            bounds_arr[i] = NULL;
-         }
-         for (int i = 0; i < n_buckets; i++)
-         {
-            free(buckets_arr[i]);
-            buckets_arr[i] = NULL;
-         }
-
          /* bucket */
          char* bounds_str = pgexporter_get_column_by_name(names[2], temp->query, current);
-         parse_list(bounds_str, bounds_arr, &n_bounds);
-
          char* buckets_str = pgexporter_get_column_by_name(names[3], temp->query, current);
-         parse_list(buckets_str, buckets_arr, &n_buckets);
+         if (parse_list(bounds_str, bounds_arr, &n_bounds, MAX_ARR_LENGTH) ||
+             parse_list(buckets_str, buckets_arr, &n_buckets, MAX_ARR_LENGTH) ||
+             n_buckets < n_bounds)
+         {
+            goto next;
+         }
 
          for (int i = 0; i < n_bounds; i++)
          {
@@ -2200,17 +2202,17 @@ append:
 
          add_column_to_store(store, idx, data, temp->sort_type, current);
 
+next:
+         while (n_bounds > 0)
+         {
+            free(bounds_arr[--n_bounds]);
+         }
+         while (n_buckets > 0)
+         {
+            free(buckets_arr[--n_buckets]);
+         }
+
          current = current->next;
-      }
-
-      for (int i = 0; i < n_bounds; i++)
-      {
-         free(bounds_arr[i]);
-      }
-
-      for (int i = 0; i < n_buckets; i++)
-      {
-         free(buckets_arr[i]);
       }
    }
    else
