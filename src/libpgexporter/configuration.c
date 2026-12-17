@@ -5433,6 +5433,8 @@ as_endpoints(char* str, struct configuration* config, bool reload)
    {
       char* t = token;
       char* n = NULL;
+      char extra;
+      int fields;
       bool use_tls = false;
 
       n = pgexporter_remove_whitespace(t);
@@ -5458,18 +5460,27 @@ as_endpoints(char* str, struct configuration* config, bool reload)
 
       /*
        * Each endpoint is host:port.
-       * Host is of length [0, 127].
-       * Port is of length [0, 5] (16-bit unsigned integer).
+       * Read an extra character to detect ports longer than five digits.
        */
-      if (sscanf(t, "%127[^:]:%5s", host, port) == 2)
+      fields = sscanf(t, "%127[^:]:%5s%c", host, port, &extra);
+      free(t);
+
+      if (fields == 2 && pgexporter_is_number(port, 10))
       {
+         int port_number = atoi(port);
          bool found = false;
+
+         if (port_number < 1 || port_number > UINT16_MAX)
+         {
+            pgexporter_log_error("Invalid port for endpoint: %s", token);
+            goto error;
+         }
 
          if (!reload)
          {
             for (int i = 0; i <= idx; i++)
             {
-               if (!strcmp(config->endpoints[i].host, host) && config->endpoints[i].port == atoi(port))
+               if (!strcmp(config->endpoints[i].host, host) && config->endpoints[i].port == port_number)
                {
                   found = true;
                }
@@ -5479,7 +5490,7 @@ as_endpoints(char* str, struct configuration* config, bool reload)
          if (!found)
          {
             pgexporter_snprintf(config->endpoints[idx].host, MISC_LENGTH, "%s", host);
-            config->endpoints[idx].port = atoi(port);
+            config->endpoints[idx].port = port_number;
             config->endpoints[idx].tls = use_tls;
 
             pgexporter_log_trace("Bridge Endpoint %d | Host: %s, Port: %s, TLS: %s", idx, host, port, use_tls ? "yes" : "no");
@@ -5499,8 +5510,6 @@ as_endpoints(char* str, struct configuration* config, bool reload)
          pgexporter_log_error("Error parsing endpoint: %s", token);
          goto error;
       }
-
-      free(t);
 
       token = strtok(NULL, ",");
    }
