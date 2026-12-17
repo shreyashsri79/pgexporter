@@ -165,7 +165,7 @@ static void handle_default_histogram(column_store_t* store, int* n_store, query_
 static void handle_gauge_counter(column_store_t* store, int* n_store, query_list_t* temp);
 static void handle_default_gauge_counter(column_store_t* store, int* n_store, query_list_t* temp);
 
-static int parse_list(char* list_str, char** strs, int* n_strs);
+static int parse_list(char* list_str, char** strs, int max_strs, int* n_strs);
 
 static char* get_value(char* tag, char* name, char* val);
 static int safe_prometheus_key_additional_length(char* key);
@@ -1819,12 +1819,25 @@ pgexporter_alloc_column_names(struct query_alts_base* node)
 }
 
 static int
-parse_list(char* list_str, char** strs, int* n_strs)
+parse_list(char* list_str, char** strs, int max_strs, int* n_strs)
 {
    int idx = 0;
    char* data = NULL;
    char* p = NULL;
-   int len = strlen(list_str);
+   int len = 0;
+
+   *n_strs = 0;
+
+   if (list_str == NULL)
+   {
+      return 0;
+   }
+
+   len = strlen(list_str);
+   if (len < 2)
+   {
+      return 0;
+   }
 
    /**
     * If the `list_str` is `{c1,c2,c3,...,cn}`, and if the `strlen(list_str)`
@@ -1835,6 +1848,10 @@ parse_list(char* list_str, char** strs, int* n_strs)
     * so will take `x - 1` bytes in memory including the null character.
     */
    data = (char*)malloc((len - 1) * sizeof(char));
+   if (data == NULL)
+   {
+      return 1;
+   }
    memset(data, 0, (len - 1) * sizeof(char));
 
    /**
@@ -1845,7 +1862,7 @@ parse_list(char* list_str, char** strs, int* n_strs)
    pgexporter_snprintf(data, len - 1, "%.*s", (int)(len - 2), list_str + 1);
 
    p = strtok(data, ",");
-   while (p)
+   while (p && idx < max_strs)
    {
       strs[idx] = NULL;
       strs[idx] = pgexporter_append(strs[idx], p);
@@ -2022,12 +2039,12 @@ append:
 
          /* bucket */
          char* bounds_str = pgexporter_get_column_by_name(names[2], temp->query, current);
-         parse_list(bounds_str, bounds_arr, &n_bounds);
+         parse_list(bounds_str, bounds_arr, MAX_ARR_LENGTH, &n_bounds);
 
          char* buckets_str = pgexporter_get_column_by_name(names[3], temp->query, current);
-         parse_list(buckets_str, buckets_arr, &n_buckets);
+         parse_list(buckets_str, buckets_arr, MAX_ARR_LENGTH, &n_buckets);
 
-         for (int i = 0; i < n_bounds; i++)
+         for (int i = 0; i < n_bounds && i < n_buckets; i++)
          {
             data = pgexporter_vappend(data, 8,
                                       "pgexporter_",
