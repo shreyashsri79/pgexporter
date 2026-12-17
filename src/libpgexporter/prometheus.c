@@ -168,7 +168,7 @@ static void handle_default_gauge_counter(column_store_t* store, int* n_store, qu
 static int parse_list(char* list_str, char** strs, int* n_strs);
 
 static char* get_value(char* tag, char* name, char* val);
-static int safe_prometheus_key_additional_length(char* key);
+static char* escape_prometheus_label(const char* value);
 static char* safe_prometheus_key(char* key);
 static char* safe_prometheus_attribute(char* attr, int type_oid);
 static void safe_prometheus_key_free(char* key);
@@ -828,8 +828,8 @@ version_information(prometheus_metrics_container_t* container)
 
          while (current != NULL)
          {
-            safe_key1 = safe_prometheus_key(pgexporter_get_column(0, current));
-            safe_key2 = safe_prometheus_key(pgexporter_get_column(1, current));
+            safe_key1 = escape_prometheus_label(pgexporter_get_column(0, current));
+            safe_key2 = escape_prometheus_label(pgexporter_get_column(1, current));
             data = pgexporter_vappend(data, 8,
                                       "pgexporter_postgresql_version{server=\"",
                                       &config->servers[current->server].name[0],
@@ -1103,18 +1103,18 @@ extension_list_information(prometheus_metrics_container_t* container)
       {
          for (int i = 0; i < config->servers[server].number_of_extensions; i++)
          {
-            safe_key1 = safe_prometheus_key(config->servers[server].extensions[i].name);
+            safe_key1 = escape_prometheus_label(config->servers[server].extensions[i].name);
             char version_str[32];
             if (pgexporter_version_to_string(&config->servers[server].extensions[i].installed_version,
                                              version_str, sizeof(version_str)) == 0)
             {
-               safe_key2 = safe_prometheus_key(version_str);
+               safe_key2 = escape_prometheus_label(version_str);
             }
             else
             {
-               safe_key2 = safe_prometheus_key("unknown");
+               safe_key2 = escape_prometheus_label("unknown");
             }
-            safe_key3 = safe_prometheus_key(config->servers[server].extensions[i].comment);
+            safe_key3 = escape_prometheus_label(config->servers[server].extensions[i].comment);
 
             data = pgexporter_vappend(data, 10,
                                       "pgexporter_postgresql_extension_info{server=\"",
@@ -2809,65 +2809,59 @@ get_value(char* tag __attribute__((unused)), char* name __attribute__((unused)),
    return "1";
 }
 
-static int
-safe_prometheus_key_additional_length(char* key)
+static char*
+escape_prometheus_label(const char* value)
 {
-   int count = 0;
-   int i = 0;
+   size_t len = 0;
+   size_t extra = 0;
+   size_t j = 0;
+   char* escaped = NULL;
 
-   while (key[i] != '\0')
+   if (value == NULL || *value == '\0')
    {
-      if (key[i] == '"' || key[i] == '\\')
-      {
-         count++;
-      }
-      i++;
+      return "";
    }
 
-   /* pgexporter_log_trace("key(%s): %d", key, count); */
-   return count;
+   for (; value[len] != '\0'; len++)
+   {
+      if (value[len] == '"' || value[len] == '\\' || value[len] == '\n')
+      {
+         extra++;
+      }
+   }
+
+   escaped = malloc(len + extra + 1);
+   if (escaped == NULL)
+   {
+      pgexporter_log_error("Failed to allocate Prometheus label value");
+      return "";
+   }
+
+   for (size_t i = 0; i < len; i++)
+   {
+      if (value[i] == '"' || value[i] == '\\' || value[i] == '\n')
+      {
+         escaped[j++] = '\\';
+      }
+      escaped[j++] = value[i] == '\n' ? 'n' : value[i];
+   }
+   escaped[j] = '\0';
+   return escaped;
 }
 
 static char*
 safe_prometheus_key(char* key)
 {
-   size_t i = 0;
-   size_t j = 0;
-   char* escaped = NULL;
+   char* escaped = escape_prometheus_label(key);
 
-   if (key == NULL || strlen(key) == 0)
+   /* Only metric names need dots replaced. */
+   for (size_t i = 0; escaped[i] != '\0'; i++)
    {
-      return "";
-   }
-
-   escaped = (char*)malloc(strlen(key) + safe_prometheus_key_additional_length(key) + 1);
-   while (key[i] != '\0')
-   {
-      if (key[i] == '.')
+      if (escaped[i] == '.')
       {
-         if (i == strlen(key) - 1)
-         {
-            escaped[j] = '\0';
-         }
-         else
-         {
-            escaped[j] = '_';
-         }
+         escaped[i] = escaped[i + 1] == '\0' ? '\0' : '_';
       }
-      else
-      {
-         if (key[i] == '"' || key[i] == '\\')
-         {
-            escaped[j] = '\\';
-            j++;
-         }
-         escaped[j] = key[i];
-      }
-
-      i++;
-      j++;
    }
-   escaped[j] = '\0';
    return escaped;
 }
 
@@ -2876,7 +2870,7 @@ safe_prometheus_attribute(char* attr, int type_oid)
 {
    if (attr != NULL && strlen(attr) > 0)
    {
-      return safe_prometheus_key(attr);
+      return escape_prometheus_label(attr);
    }
 
    switch (type_oid)
