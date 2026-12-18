@@ -471,6 +471,11 @@ attributes_find_create(struct deque* definitions, struct deque* input,
          struct prometheus_attributes* a =
             (struct prometheus_attributes*)definition_iterator->value->data;
 
+         if (pgexporter_deque_size(a->attributes) != pgexporter_deque_size(input))
+         {
+            continue;
+         }
+
          if (pgexporter_deque_iterator_create(input, &input_iterator))
          {
             goto error;
