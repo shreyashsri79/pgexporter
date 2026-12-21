@@ -2712,7 +2712,20 @@ append_help_info(char** data, char* tag, char* name, char* description)
 
    if (description != NULL && strcmp("", description))
    {
-      *data = pgexporter_append(*data, description);
+      /* A column description can double in length when escaped for HELP. */
+      char escaped[2 * PROMETHEUS_LENGTH];
+      size_t j = 0;
+
+      for (size_t i = 0; i < PROMETHEUS_LENGTH - 1 && description[i] != '\0'; i++)
+      {
+         if (description[i] == '\\' || description[i] == '\n')
+         {
+            escaped[j++] = '\\';
+         }
+         escaped[j++] = description[i] == '\n' ? 'n' : description[i];
+      }
+      escaped[j] = '\0';
+      *data = pgexporter_append(*data, escaped);
    }
    else
    {
