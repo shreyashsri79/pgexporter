@@ -77,6 +77,7 @@ typedef struct query_list
    struct query_list* next;
    struct pg_query_alts* query_alt;
    char tag[PROMETHEUS_LENGTH];
+   int server;
    int sort_type;
    bool error;
    char database[DB_NAME_LENGTH];
@@ -1485,6 +1486,7 @@ extension_metrics(prometheus_metrics_container_t* container)
             char** names = pgexporter_alloc_column_names(&query_alt->node);
             memcpy(ext_temp->tag, prom->tag, PROMETHEUS_LENGTH);
             ext_temp->query_alt = (struct pg_query_alts*)query_alt;
+            ext_temp->server = server;
 
             if (query_alt->node.is_histogram)
             {
@@ -1666,6 +1668,7 @@ custom_metrics(prometheus_metrics_container_t* container)
             char** names = pgexporter_alloc_column_names(&query_alt->node);
             memcpy(temp->tag, prom->tag, PROMETHEUS_LENGTH);
             temp->query_alt = query_alt;
+            temp->server = server;
 
             char* database = config->servers[server].databases[db_idx];
 
@@ -2315,7 +2318,7 @@ handle_default_gauge_counter(column_store_t* store, int* n_store, query_list_t* 
       data = pgexporter_append(data, "{server=\"");
       if (config->number_of_servers > 0)
       {
-         data = pgexporter_append(data, config->servers[0].name);
+         data = pgexporter_append(data, config->servers[temp->server].name);
       }
       else
       {
@@ -2421,7 +2424,7 @@ handle_default_histogram(column_store_t* store, int* n_store, query_list_t* temp
    data = pgexporter_append(data, "_bucket{le=\"+Inf\", server=\"");
    if (config->number_of_servers > 0)
    {
-      data = pgexporter_append(data, config->servers[0].name);
+      data = pgexporter_append(data, config->servers[temp->server].name);
    }
    else
    {
@@ -2464,7 +2467,7 @@ handle_default_histogram(column_store_t* store, int* n_store, query_list_t* temp
    data = pgexporter_append(data, "_sum{server=\"");
    if (config->number_of_servers > 0)
    {
-      data = pgexporter_append(data, config->servers[0].name);
+      data = pgexporter_append(data, config->servers[temp->server].name);
    }
    else
    {
@@ -2507,7 +2510,7 @@ handle_default_histogram(column_store_t* store, int* n_store, query_list_t* temp
    data = pgexporter_append(data, "_count{server=\"");
    if (config->number_of_servers > 0)
    {
-      data = pgexporter_append(data, config->servers[0].name);
+      data = pgexporter_append(data, config->servers[temp->server].name);
    }
    else
    {
