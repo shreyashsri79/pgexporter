@@ -319,21 +319,24 @@ MCTF_TEST(test_database_query_params)
    SSL* ssl = NULL;
    int fd = -1;
    struct query* query = NULL;
-   char* values[] = {"it's", "back\\slash", "$1"};
+   char* values[] = {"it's", "back\\slash", "$1", "", NULL};
 
    pgexporter_test_setup();
 
    pgexporter_open_connections();
    MCTF_ASSERT_INT_EQ(get_connection(&ssl, &fd), 0, cleanup, "No connected server");
 
-   MCTF_ASSERT_INT_EQ(pgexporter_query_execute_params(ssl, fd, "SELECT $1::text, $2::text, $3::text", 3, values, "test", &query), 0,
+   MCTF_ASSERT_INT_EQ(pgexporter_query_execute_params(ssl, fd, "SELECT $1::text, $2::text, $3::text, $4::text, $5::text", 5, values, "test", &query), 0,
                       cleanup, "Failed to execute query");
    MCTF_ASSERT_PTR_NONNULL(query->tuples, cleanup, "Query returned no rows");
    MCTF_ASSERT_INT_EQ(query->tuples->server, -1, cleanup, "Rows are not tied to a monitored server");
-   MCTF_ASSERT_INT_EQ(query->number_of_columns, 3, cleanup, "Expected 3 columns, got %d", query->number_of_columns);
+   MCTF_ASSERT_INT_EQ(query->number_of_columns, 5, cleanup, "Expected 5 columns, got %d", query->number_of_columns);
    MCTF_ASSERT_STR_EQ(query->tuples->data[0], "it's", cleanup, "Quote was not preserved");
    MCTF_ASSERT_STR_EQ(query->tuples->data[1], "back\\slash", cleanup, "Backslash was not preserved");
    MCTF_ASSERT_STR_EQ(query->tuples->data[2], "$1", cleanup, "Placeholder text was not preserved");
+   MCTF_ASSERT_PTR_NONNULL(query->tuples->data[3], cleanup, "Empty string was returned as NULL");
+   MCTF_ASSERT_STR_EQ(query->tuples->data[3], "", cleanup, "Empty string was not preserved");
+   MCTF_ASSERT_PTR_NULL(query->tuples->data[4], cleanup, "SQL NULL was not preserved");
 
 cleanup:
    pgexporter_free_query(query);

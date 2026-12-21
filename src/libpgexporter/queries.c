@@ -1211,7 +1211,8 @@ create_D_tuple(int server, int number_of_columns, struct message* msg, struct tu
       length = pgexporter_read_int32(msg->data + offset);
       offset += 4;
 
-      if (length > 0)
+      /* DataRow uses -1 for SQL NULL and 0 for an empty value. */
+      if (length >= 0)
       {
          result->data[i] = (char*)malloc(length + 1);
          memset(result->data[i], 0, length + 1);
