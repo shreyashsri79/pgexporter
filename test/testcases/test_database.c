@@ -855,6 +855,65 @@ cleanup:
    MCTF_FINISH();
 }
 
+MCTF_TEST(test_prometheus_metric_help_escaping)
+{
+   struct configuration* config = (struct configuration*)shmem;
+   prometheus_metrics_container_t* container = NULL;
+   struct art_iterator* iter = NULL;
+   FILE* file = NULL;
+   int base = config->number_of_metrics;
+   int loaded = 0;
+   char* data = NULL;
+   const char* expected = "# HELP pgexporter_probe_count Files in C:\\\\logs\\nFor \"today\"\n"
+                          "# TYPE pgexporter_probe_count gauge\n";
+
+   pgexporter_test_config_save();
+   pgexporter_test_setup();
+
+   file = tmpfile();
+   MCTF_ASSERT_PTR_NONNULL(file, cleanup, "failed to create metrics YAML");
+   fputs("version: 15\n"
+         "metrics:\n"
+         "- tag: probe\n"
+         "  collector: help_test\n"
+         "  queries:\n"
+         "  - query: SELECT 1 AS count\n"
+         "    columns:\n"
+         "    - name: count\n"
+         "      type: gauge\n"
+         "      description: |-\n"
+         "        Files in C:\\logs\n"
+         "        For \"today\"\n", file);
+   rewind(file);
+   MCTF_ASSERT_INT_EQ(pgexporter_read_yaml_from_file_pointer(config, config->prometheus, base, &loaded, file),
+                      0, cleanup, "failed to load metrics YAML");
+   config->number_of_metrics += loaded;
+   config->number_of_allowed_collectors = 1;
+   pgexporter_snprintf(config->allowed_collectors[0], MAX_COLLECTOR_LENGTH, "help_test");
+
+   MCTF_ASSERT_INT_EQ(pgexporter_prometheus_scrape(&container), 0, cleanup, "scrape failed");
+   MCTF_ASSERT_INT_EQ(pgexporter_art_iterator_create(container->custom_metrics, &iter),
+                      0, cleanup, "failed to iterate custom metrics");
+   MCTF_ASSERT(pgexporter_art_iterator_next(iter) && pgexporter_prometheus_iterator_value(iter, &data),
+               cleanup, "missing custom metric");
+   MCTF_ASSERT(strstr(data, expected) != NULL, cleanup, "unexpected HELP output:\n%s", data);
+
+cleanup:
+   if (file != NULL)
+   {
+      fclose(file);
+   }
+   pgexporter_art_iterator_destroy(iter);
+   pgexporter_prometheus_destroy_container(container);
+   for (int i = base; i < config->number_of_metrics; i++)
+   {
+      pgexporter_free_pg_node_avl(&config->prometheus[i].pg_root);
+   }
+   pgexporter_test_teardown();
+   pgexporter_test_config_restore();
+   MCTF_FINISH();
+}
+
 MCTF_TEST_NEGATIVE(test_prometheus_scrape_offline_first_server)
 {
    struct configuration* config = NULL;
