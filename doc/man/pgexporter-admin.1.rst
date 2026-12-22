@@ -33,7 +33,7 @@ OPTIONS
 -g, --generate
   Generate a password
 
--l, --length
+-l, --length LENGTH
   Password length
 
 -V, --version
@@ -54,7 +54,7 @@ user add
 user edit
   Edit a user
 
-user user del
+user del
   Delete a user
 
 user ls

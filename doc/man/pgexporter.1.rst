@@ -39,7 +39,7 @@ OPTIONS
 -d, --daemon
   Run as a daemon
 
--C, --colectors NAME_1,NAME_2,...,NAME_N
+-C, --collectors NAME_1,NAME_2,...,NAME_N
   Enable only specific collectors
 
 -V, --version
