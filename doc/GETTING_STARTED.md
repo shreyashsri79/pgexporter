@@ -133,18 +133,18 @@ Options:
   -?, --help               Display help
 
 Commands:
-  is-alive                 Is pgexporter alive
-  stop                     Stop pgexporter
+  ping                     Check if pgexporter is alive
+  shutdown                 Stop pgexporter
   status                   Status of pgexporter
-  details                  Detailed status of pgexporter
-  reload                   Reload the configuration
-  reset                    Reset the Prometheus statistics
+  status details           Detailed status of pgexporter
+  conf reload              Reload the configuration
+  clear prometheus         Reset the Prometheus statistics
 ```
 
 To stop pgexporter you would use
 
 ```
-pgexporter-cli -c pgexporter.conf stop
+pgexporter-cli -c pgexporter.conf shutdown
 ```
 
 Check the outcome of the operations by verifying the exit code, like
@@ -178,7 +178,7 @@ Options:
   -U, --user USER         Set the user name
   -P, --password PASSWORD Set the password for the user
   -g, --generate          Generate a password
-  -l, --length            Password length
+  -l, --length LENGTH     Password length
   -V, --version           Display version information
   -?, --help              Display help
 

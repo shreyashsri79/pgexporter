@@ -97,7 +97,7 @@ Example
 ``` sh
 pgexporter-cli conf reload
 pgexporter-cli conf ls
-pgexporter-cli conf get primary.host
+pgexporter-cli conf get server.primary.host
 pgexporter-cli conf set log_level debug
 ```
 
