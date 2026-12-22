@@ -3253,7 +3253,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "expr": "pgexporter_pg_mem_ctx_used_bytes",
-          "legendFormat": "Used - {{parent}}",
+          "legendFormat": "Used - {{type}}",
           "refId": "A"
         },
         {
@@ -3262,7 +3262,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "expr": "pgexporter_pg_mem_ctx_free_bytes",
-          "legendFormat": "Free - {{parent}}",
+          "legendFormat": "Free - {{type}}",
           "refId": "B"
         }
       ],
